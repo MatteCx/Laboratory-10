@@ -13,6 +13,19 @@ class Model:
         importo medio per bonifico >= threshold (euro)
         """
         # TODO
+        branches = DAO.get_branches()
+        branches_id_dict = {}
+        for b in branches:
+            branches_id_dict[b.id] = b
+            self.G.add_node(b)
+        bankTransfertAverages = DAO.get_bankTransfertAverages()
+        for bta in bankTransfertAverages:
+            if bta['avg'] >= threshold:
+                src, dst = (branches_id_dict[bta['src']], branches_id_dict[bta['dst']])
+                #Impossibile un errore nell'individuazione dei due oggetti per via dei vincoli di integrità referenziale del DB
+                self.G.add_edge(src, dst, weight=bta['avg'])
+                #È sufficiente una query che restituisce un dizionario con 3 valori e utilizzando
+                #i risultati delle query fatte in precedenza si arriva al risultato.
 
     def get_num_edges(self):
         """
@@ -20,6 +33,7 @@ class Model:
         :return: numero di edges del grafo
         """
         # TODO
+        return self.G.number_of_edges()
 
     def get_num_nodes(self):
         """
@@ -27,6 +41,7 @@ class Model:
         :return: numero di nodi del grafo
         """
         # TODO
+        return self.G.number_of_nodes()
 
     def get_all_edges(self):
         """
@@ -34,3 +49,5 @@ class Model:
         :return: gli edges del grafo con gli attributi (il weight)
         """
         # TODO
+        #[Filiale di Milano (MI) -> Filiale di Udine (UD)] -- Importo medio per bonifico: € 400.00
+        return [f"[{edge[0]} -> {edge[1]}] -- Importo medio per bonifico: € {round(edge[2]['weight'], 2)}" for edge in self.G.edges(data=True)]
