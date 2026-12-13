@@ -30,4 +30,3 @@ class Controller:
         for connection in self._model.get_all_edges():
             self._view.lista_visualizzazione.controls.append(ft.Text(connection))
         self._view.lista_visualizzazione.update()
-        print(self._model.get_all_edges())
